@@ -1,0 +1,131 @@
+name: Deploy Multi-Cloud Stack (Azure + GCP)
+
+on:
+  push:
+    branches:
+      - main
+
+permissions:
+  id-token: write
+  contents: read
+
+jobs:
+  deploy:
+    name: Apply Azure & GCP Infrastructure + Deploy Services
+    runs-on: ubuntu-latest
+    env:
+      ARM_CLIENT_ID: ${{ secrets.AZURE_CLIENT_ID }}
+      ARM_TENANT_ID: ${{ secrets.AZURE_TENANT_ID }}
+      ARM_SUBSCRIPTION_ID: ${{ secrets.AZURE_SUBSCRIPTION_ID }}
+      ARM_USE_OIDC: "true"
+      GCP_PROJECT_ID: ${{ secrets.GCP_PROJECT_ID }}
+      GCP_REGION: "europe-west1"
+    steps:
+      - name: Checkout Repository
+        uses: actions/checkout@v4
+
+      - name: Setup Terraform
+        uses: hashicorp/setup-terraform@v3
+        with:
+          terraform_version: "1.8.5"
+          terraform_wrapper: false
+
+      # 1. Authenticate to Azure & Apply Azure Infrastructure
+      - name: Authenticate to Azure via OIDC
+        uses: azure/login@v2
+        with:
+          client-id: ${{ secrets.AZURE_CLIENT_ID }}
+          tenant-id: ${{ secrets.AZURE_TENANT_ID }}
+          subscription-id: ${{ secrets.AZURE_SUBSCRIPTION_ID }}
+
+      - name: Terraform Apply (Azure Stack)
+        id: tf-azure
+        working-directory: infra/azure
+        run: |
+          terraform init
+          terraform apply -auto-approve
+          echo "entra_client_id=$(terraform output -raw entra_client_id)" >> $GITHUB_OUTPUT
+          echo "entra_tenant_id=$(terraform output -raw entra_tenant_id)" >> $GITHUB_OUTPUT
+          echo "swa_hostname=$(terraform output -raw static_web_app_default_hostname)" >> $GITHUB_OUTPUT
+          SWA_TOKEN=$(terraform output -raw static_web_app_api_key)
+          echo "::add-mask::$SWA_TOKEN"
+          echo "swa_api_key=$SWA_TOKEN" >> $GITHUB_OUTPUT
+
+      # 2. Authenticate to GCP via Workload Identity Federation (OIDC)
+      - name: Authenticate to GCP via OIDC
+        uses: google-github-actions/auth@v2
+        with:
+          workload_identity_provider: ${{ secrets.GCP_WORKLOAD_IDENTITY_PROVIDER }}
+          service_account: ${{ secrets.GCP_TERRAFORM_SERVICE_ACCOUNT }}
+
+      - name: Set up Cloud SDK
+        uses: google-github-actions/setup-gcloud@v2
+
+      - name: Ensure Artifact Registry Repository Exists
+        working-directory: infra/gcp
+        run: |
+          terraform init
+          terraform apply -auto-approve \
+            -target=google_project_service.apis \
+            -target=google_artifact_registry_repository.backend_repo \
+            -var="project_id=${GCP_PROJECT_ID}" \
+            -var="region=${GCP_REGION}" \
+            -var="entra_client_id=${{ steps.tf-azure.outputs.entra_client_id }}" \
+            -var="entra_tenant_id=${{ steps.tf-azure.outputs.entra_tenant_id }}"
+
+      - name: Build & Push FastAPI Docker Image to GCP Artifact Registry
+        id: docker-build
+        run: |
+          gcloud auth configure-docker ${GCP_REGION}-docker.pkg.dev --quiet
+          IMAGE_URI="${GCP_REGION}-docker.pkg.dev/${GCP_PROJECT_ID}/boulder-trainer/api:${GITHUB_SHA}"
+          docker build -t "${IMAGE_URI}" ./backend
+          docker push "${IMAGE_URI}"
+          echo "image_uri=${IMAGE_URI}" >> $GITHUB_OUTPUT
+
+      # 3. Apply Full GCP Terraform Stack (Cloud Run, Firestore, GCS, Secret Manager, 2nd Gen Function)
+      - name: Terraform Apply (GCP Stack)
+        id: tf-gcp
+        working-directory: infra/gcp
+        run: |
+          terraform apply -auto-approve \
+            -var="project_id=${GCP_PROJECT_ID}" \
+            -var="region=${GCP_REGION}" \
+            -var="entra_client_id=${{ steps.tf-azure.outputs.entra_client_id }}" \
+            -var="entra_tenant_id=${{ steps.tf-azure.outputs.entra_tenant_id }}" \
+            -var="frontend_url=https://${{ steps.tf-azure.outputs.swa_hostname }}" \
+            -var="container_image=${{ steps.docker-build.outputs.image_uri }}"
+          echo "cloud_run_url=$(terraform output -raw cloud_run_api_url)" >> $GITHUB_OUTPUT
+
+      # 4. Update Azure Static Web App Settings with Final Cloud Run URL
+      - name: Sync Cloud Run API URL to Azure Terraform State
+        working-directory: infra/azure
+        run: |
+          terraform apply -auto-approve \
+            -var="gcp_api_url=${{ steps.tf-gcp.outputs.cloud_run_url }}"
+
+      # 5. Build & Deploy React Frontend to Azure Static Web Apps
+      - name: Set up Node.js 20
+        uses: actions/setup-node@v4
+        with:
+          node-version: "20"
+
+      - name: Build Frontend Bundle
+        working-directory: frontend
+        env:
+          VITE_ENTRA_CLIENT_ID: ${{ steps.tf-azure.outputs.entra_client_id }}
+          VITE_ENTRA_TENANT_ID: ${{ steps.tf-azure.outputs.entra_tenant_id }}
+          VITE_API_BASE_URL: ${{ steps.tf-gcp.outputs.cloud_run_url }}
+          VITE_GA4_MEASUREMENT_ID: ${{ secrets.VITE_GA4_MEASUREMENT_ID }}
+        run: |
+          npm install
+          npm run build
+
+      - name: Deploy Frontend to Azure Static Web Apps
+        uses: Azure/static-web-apps-deploy@v1
+        with:
+          azure_static_web_apps_api_token: ${{ steps.tf-azure.outputs.swa_api_key }}
+          repo_token: ${{ secrets.GITHUB_TOKEN }}
+          action: "upload"
+          app_location: "frontend/dist"
+          skip_app_build: true
+
