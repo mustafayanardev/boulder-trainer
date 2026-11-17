@@ -7,9 +7,7 @@ resource "azuread_application" "spa" {
 
   single_page_application {
     redirect_uris = [
-      "http://localhost:5173",
       "http://localhost:5173/",
-      "https://${azurerm_static_web_app.frontend.default_host_name}",
       "https://${azurerm_static_web_app.frontend.default_host_name}/",
     ]
   }
