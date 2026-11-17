@@ -7,7 +7,7 @@ variable "project_name" {
 variable "location" {
   description = "Azure region for Resource Group, Static Web App, and Key Vault."
   type        = string
-  default     = "westeurope"
+  default     = "eastus2"
 }
 
 variable "gcp_api_url" {
