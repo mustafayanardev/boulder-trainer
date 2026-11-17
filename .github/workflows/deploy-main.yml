@@ -52,11 +52,12 @@ jobs:
           echo "swa_api_key=$SWA_TOKEN" >> $GITHUB_OUTPUT
 
       # 2. Authenticate to GCP via Workload Identity Federation (OIDC)
-      - name: Authenticate to GCP via OIDC
+      - name: Authenticate to Google Cloud via OIDC
         uses: google-github-actions/auth@v2
         with:
           workload_identity_provider: ${{ secrets.GCP_WORKLOAD_IDENTITY_PROVIDER }}
-          service_account: ${{ secrets.GCP_TERRAFORM_SERVICE_ACCOUNT }}
+          service_account: ${{ secrets.GCP_SERVICE_ACCOUNT }}
+          token_format: access_token
 
       - name: Set up Cloud SDK
         uses: google-github-actions/setup-gcloud@v2
