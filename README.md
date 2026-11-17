@@ -1,5 +1,7 @@
 # Boulder Trainer — Multi-Cloud Bouldering Training & Route/Send Tracker
 
+> **Live Production Frontend (Azure Static Web Apps)**: [https://red-plant-0fd6d530f.3.azurestaticapps.net](https://red-plant-0fd6d530f.3.azurestaticapps.net)
+
 **Boulder Trainer** is a production-ready, serverless, multi-cloud web application built across **Microsoft Azure** and **Google Cloud Platform (GCP)**, provisioned 100% via **Terraform** (Infrastructure-as-Code) and deployed via **GitHub Actions with keyless OIDC federation**.
 
 Climbers authenticate with **Microsoft Entra ID** on a React SPA hosted on **Azure Static Web Apps**, log their boulder sends (`Grade`, `Hold Color`, `Sector`, `Style`, `Notes`) to a **FastAPI** backend running on **Google Cloud Run**, upload route beta photos directly to a private **Google Cloud Storage** bucket using **V4 Signed URLs**, and observe asynchronous image processing and thumbnail generation powered by **Google Cloud Run Functions (2nd Gen)** and **Cloud Firestore**. User engagement (`log_boulder_send`) is tracked in real time with **Google Analytics 4 (GA4)**.
