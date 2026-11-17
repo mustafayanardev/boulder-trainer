@@ -1,9 +1,6 @@
 terraform {
-  required_version = ">= 1.5.0"
-
   backend "gcs" {
-    bucket = "boulder-trainer-tfstate-gcp"
-    prefix = "gcp/state"
+    bucket = "ambient-sylph-291220-tfstate"
+    prefix = "terraform/gcp-state"
   }
 }
-

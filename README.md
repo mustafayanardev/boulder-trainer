@@ -173,18 +173,18 @@ Therefore, only these two bootstrap primitives are created once via CLI; **100% 
 
 ```bash
 # 1. Create Resource Group & Storage Account for Terraform Remote State
-az group create --name rg-boulder-trainer-tfstate --location westeurope
+az group create --name rg-boulder-tfstate --location westeurope
 
 az storage account create \
-  --name stbouldertrainertfstate \
-  --resource-group rg-boulder-trainer-tfstate \
+  --name stbouldertf1061 \
+  --resource-group rg-boulder-tfstate \
   --location westeurope \
   --sku Standard_LRS \
   --encryption-services blob
 
 az storage container create \
   --name tfstate \
-  --account-name stbouldertrainertfstate
+  --account-name stbouldertf1061
 
 # 2. Create Azure Service Principal & Federated OIDC Credential for GitHub Actions
 APP_ID=$(az ad app create --display-name "github-actions-boulder-trainer" --query appId -o tsv)

@@ -1,11 +1,10 @@
 terraform {
-  required_version = ">= 1.5.0"
-
   backend "azurerm" {
-    resource_group_name  = "rg-boulder-trainer-tfstate"
-    storage_account_name = "stbouldertrainertfstate"
+    resource_group_name  = "rg-boulder-tfstate"
+    storage_account_name = "stbouldertf1061"
     container_name       = "tfstate"
-    key                  = "azure/terraform.tfstate"
+    key                  = "azure.terraform.tfstate"
+    use_oidc             = true
+    use_azuread_auth     = true
   }
 }
-
