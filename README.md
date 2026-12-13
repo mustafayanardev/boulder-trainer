@@ -10,11 +10,13 @@ Climbers authenticate with **Microsoft Entra ID** on a React SPA hosted on **Azu
 
 ## 1. Demo Video & Cost Verification
 
-> **10-Minute Project Demo Video**: `[Demo Video - Youtube](https://youtu.be/bkjGs-vSOa8)`
+> **10-Minute Project Demo Video**: [Demo Video - Youtube](https://youtu.be/bkjGs-vSOa8)
 
 ### Cloud Billing Screenshots (End-of-Project Proof)
-- **Azure Cost Management Screenshot**: `![Azure Cost Screenshot](docs/screenshots/azure-cost.png)`
-- **Google Cloud Billing Screenshot**: `![GCP Billing Screenshot](docs/screenshots/gcp-cost.png)`
+- **Azure Cost Management Screenshot**:
+  ![Azure Cost Screenshot](docs/screenshots/azure-cost.png)
+- **Google Cloud Billing Screenshot**:
+  ![GCP Billing Screenshot](docs/screenshots/gcp-cost.png)
 
 ---
 
