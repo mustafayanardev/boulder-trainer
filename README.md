@@ -1,9 +1,5 @@
 # Boulder Trainer — Multi-Cloud Bouldering Training & Route/Send Tracker
 
-> **Demo Video of the Project - Unlisted Youtube Video**: [Demo Video - Youtube](https://youtu.be/bkjGs-vSOa8)
-
-
-
 > **Live Production Frontend (Azure Static Web Apps)**: [https://red-plant-0fd6d530f.3.azurestaticapps.net](https://red-plant-0fd6d530f.3.azurestaticapps.net)
 
 **Boulder Trainer** is a production-ready, serverless, multi-cloud web application built across **Microsoft Azure** and **Google Cloud Platform (GCP)**, provisioned 100% via **Terraform** (Infrastructure-as-Code) and deployed via **GitHub Actions with keyless OIDC federation**.
@@ -12,13 +8,13 @@ Climbers authenticate with **Microsoft Entra ID** on a React SPA hosted on **Azu
 
 ---
 
-## 1. Demo Video & Cost Verification Placeholders
+## 1. Demo Video & Cost Verification
 
-> **10-Minute Project Demo Video**: `[INSERT_YOUTUBE_OR_DRIVE_DEMO_VIDEO_LINK_HERE]`
+> **10-Minute Project Demo Video**: `[Demo Video - Youtube](https://youtu.be/bkjGs-vSOa8)`
 
 ### Cloud Billing Screenshots (End-of-Project Proof)
-- **Azure Cost Management Screenshot**: `![Azure Cost Screenshot](docs/screenshots/azure-cost.png)` *(Placeholder — attach screenshot before submission)*
-- **Google Cloud Billing Screenshot**: `![GCP Billing Screenshot](docs/screenshots/gcp-cost.png)` *(Placeholder — attach screenshot before submission)*
+- **Azure Cost Management Screenshot**: `![Azure Cost Screenshot](docs/screenshots/azure-cost.png)`
+- **Google Cloud Billing Screenshot**: `![GCP Billing Screenshot](docs/screenshots/gcp-cost.png)`
 
 ---
 
