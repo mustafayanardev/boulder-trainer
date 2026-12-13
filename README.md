@@ -63,12 +63,12 @@ flowchart TB
     CR -->|Reads/Writes Climb Docs &\nGenerates V4 Signed URLs| FS
     CR -->|Signs PUT & GET V4 URLs| GCS
     UI -->|3. Direct HTTP PUT via V4 Signed URL| GCS
-    UI -->|4. gtag('event', 'log_boulder_send')| GA4
+    UI -->|4. gtag | GA4
 
     %% Async Serverless Pipeline
     GCS -->|Object Finalized under uploads/| EV
     EV -->|CloudEvent Invocation| CF
-    CF -->|Downloads Image & Writes\nthumbnails/{id}/{file}| GCS
+    CF -->|Downloads Image & Writes\nthumbnails| GCS
     CF -->|Updates image_status='processed'\n+ image_metadata| FS
 
     %% CI/CD Flows
